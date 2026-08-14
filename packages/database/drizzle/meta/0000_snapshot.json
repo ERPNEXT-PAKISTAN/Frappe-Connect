@@ -1,0 +1,8 @@
+{
+  "id": "0000_foundation",
+  "prevId": "",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {},
+  "_note": "Baseline written by hand for Phase 1. Subsequent drizzle-kit generate output should replace this snapshot."
+}
