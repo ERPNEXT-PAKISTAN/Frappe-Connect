@@ -1,0 +1,290 @@
+{
+  "id": "FcSendDocument01",
+  "name": "Send ERPNext document on WhatsApp",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "note-1",
+      "name": "How to use",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        80
+      ],
+      "parameters": {
+        "width": 420,
+        "height": 420,
+        "color": 5,
+        "content": "## Auto WhatsApp on Sales Invoice submit\n\nERPNext **Webhook** `WhatsApp Invoice on Submit` POSTs here after Submit (not Save).\n\nSender = WAHA session `default` (your linked WhatsApp).\nRecipient = customer contact mobile.\n\nPDF print formats currently fail on broken image links, so this flow sends **text**.\n\nManual test:\n`POST /webhook/send-document` with `{ \"phone\": \"0312...\", \"message\": \"hi\" }`"
+      }
+    },
+    {
+      "id": "wh-1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        520,
+        300
+      ],
+      "webhookId": "send-document",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "send-document",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "norm-1",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst body = raw.body && typeof raw.body === 'object' ? raw.body : raw;\nconst doctype = String(body.doctype || 'Sales Invoice').trim();\nconst name = String(body.name || '').trim();\nconst customer = String(body.customer || '').trim();\nconst customerName = String(body.customer_name || customer).trim();\nconst currency = String(body.currency || 'PKR').trim();\nconst grandTotal = body.grand_total != null && body.grand_total !== '' ? String(body.grand_total) : '';\nconst status = String(body.status || '').trim();\nconst sendPdf = body.send_pdf === true || body.send_pdf === 'true' || body.send_pdf === 1;\n\nfunction toChatId(phone) {\n  let digits = String(phone || '').replace(/\\D/g, '');\n  if (!digits) return '';\n  if (digits.startsWith('00')) digits = digits.slice(2);\n  if (digits.startsWith('0') && digits.length === 11) digits = '92' + digits.slice(1);\n  if (digits.length === 10) digits = '92' + digits;\n  return digits + '@c.us';\n}\n\nconst chatId = toChatId(body.phone || body.mobile || body.contact_mobile || '');\nconst defaultMessage = name\n  ? (`Invoice ${name}` + (customerName ? ` for ${customerName}` : '') + (grandTotal ? `. Amount ${currency} ${grandTotal}` : '') + (status ? `. Status: ${status}` : '') + '.')\n  : 'Hello from ERPNext';\nconst message = String(body.message || '').trim() || defaultMessage;\nif (!chatId) {\n  throw new Error('No WhatsApp number on the invoice or customer contact.');\n}\nreturn [{ json: { doctype, name, customer, chatId, message, sendPdf, print_format: String(body.print_format || 'Standard').trim(), session: String(body.session || 'default').trim() } }];\n"
+      }
+    },
+    {
+      "id": "if-1",
+      "name": "Send PDF?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.sendPdf }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "erp-1",
+      "name": "Get Document",
+      "type": "n8n-nodes-base.erpNext",
+      "typeVersion": 1,
+      "position": [
+        1180,
+        180
+      ],
+      "credentials": {
+        "erpNextApi": {
+          "id": "skCefeRpsTuNb6BH",
+          "name": "ERPNext account"
+        }
+      },
+      "parameters": {
+        "operation": "get",
+        "docType": "={{ $json.doctype }}",
+        "documentName": "={{ $json.name }}"
+      }
+    },
+    {
+      "id": "pdf-1",
+      "name": "Download PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        180
+      ],
+      "credentials": {
+        "erpNextApi": {
+          "id": "skCefeRpsTuNb6BH",
+          "name": "ERPNext account"
+        }
+      },
+      "parameters": {
+        "method": "GET",
+        "url": "=http://172.169.12.49/api/method/frappe.utils.print_format.download_pdf?doctype={{ encodeURIComponent($json.doctype || $('Normalize').item.json.doctype) }}&name={{ encodeURIComponent($json.name || $('Normalize').item.json.name) }}&format={{ encodeURIComponent($('Normalize').item.json.print_format) }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "erpNextApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Host",
+              "value": "ss.frappe.my"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "b64-1",
+      "name": "To Base64",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        180
+      ],
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst n = $('Normalize').item.json;\nif (!item.binary || !Object.keys(item.binary).length) {\n  throw new Error('No PDF from ERPNext. Check doctype, name, print format, and ERPNext API user permissions.');\n}\nconst key = Object.keys(item.binary)[0];\nconst buf = await this.helpers.getBinaryDataBuffer(0, key);\nconst meta = item.binary[key];\nreturn [{ json: { ...n, fileBase64: buf.toString('base64'), filename: String(n.name || 'document').replace(/[^\\w.-]+/g, '_') + '.pdf', mime: meta.mimeType || 'application/pdf' } }];"
+      }
+    },
+    {
+      "id": "waha-file",
+      "name": "Send WhatsApp File",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1840,
+        180
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://waha:3000/api/sendFile",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "__WAHA_API_KEY__"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: $json.session, chatId: $json.chatId, caption: $json.message, file: { mimetype: $json.mime, filename: $json.filename, data: $json.fileBase64 } }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "waha-text",
+      "name": "Send WhatsApp Text",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://waha:3000/api/sendText",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "__WAHA_API_KEY__"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: $json.session, chatId: $json.chatId, text: $json.message }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Send PDF?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send PDF?": {
+      "main": [
+        [
+          {
+            "node": "Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send WhatsApp Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download PDF": {
+      "main": [
+        [
+          {
+            "node": "To Base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "To Base64": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

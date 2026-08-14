@@ -247,6 +247,8 @@ Never commit `.env`. Never log API keys. See [SECURITY.md](SECURITY.md).
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Common failures |
 | [docs/ERPNEXT.md](docs/ERPNEXT.md) | ERPNext (Phase 5) |
 | [docs/WHATSAPP.md](docs/WHATSAPP.md) | WhatsApp providers |
+| [docs/INVOICE_WHATSAPP.md](docs/INVOICE_WHATSAPP.md) | Host: invoice submit → WAHA (n8n) |
+| [docs/N8N.md](docs/N8N.md) | n8n (optional) |
 | [LICENSE-TODO.md](LICENSE-TODO.md) | License not chosen yet |
 
 ---

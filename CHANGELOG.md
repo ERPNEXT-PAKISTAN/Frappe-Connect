@@ -2,6 +2,17 @@
 
 All notable changes to Frappe-Connect are recorded here. Versioning follows semver once tagged.
 
+## Unreleased
+
+### Host automation (not in the Frappe-Connect app)
+
+- Snapshot of Sales Invoice **on_submit** → n8n → WAHA WhatsApp **text** (this server)
+- ERPNext webhook + Server Script sources under `deploy/erpnext/`
+- n8n workflow export under `deploy/n8n/` (WAHA API key placeholder only)
+- Playbook: [docs/INVOICE_WHATSAPP.md](docs/INVOICE_WHATSAPP.md)
+
+PDF attachment is still off: site print formats fail on broken image links.
+
 ## 0.3.0 — 2026-08-15
 
 ### Added
