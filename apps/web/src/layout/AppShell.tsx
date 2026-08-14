@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
+import { useAuth } from "../auth";
 
 const links = [
   { to: "/", label: "Dashboard" },
@@ -16,6 +17,7 @@ const links = [
 ];
 
 export function AppShell() {
+  const auth = useAuth();
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -23,7 +25,7 @@ export function AppShell() {
           <div className="brand-mark">FC</div>
           <div>
             <h1>Frappe-Connect</h1>
-            <p>Phase 1 foundation</p>
+            <p>Messaging gateway</p>
           </div>
         </div>
         <nav>
@@ -38,6 +40,12 @@ export function AppShell() {
             </NavLink>
           ))}
         </nav>
+        <div className="sidebar-user">
+          <div className="muted">{auth.user?.email}</div>
+          <button className="btn" type="button" onClick={() => void auth.logout()}>
+            Sign out
+          </button>
+        </div>
       </aside>
       <main className="main">
         <Outlet />

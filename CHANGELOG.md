@@ -2,6 +2,20 @@
 
 All notable changes to Frappe-Connect are recorded here. Versioning follows semver once tagged.
 
+## 0.2.0 — 2026-08-15
+
+### Added
+
+- First-run wizard and administrator account
+- Session cookie authentication (httpOnly)
+- Settings UI for all integration flags
+- Encrypted provider secret storage (AES-256-GCM); APIs never return plaintext
+- Honest Test Connection: disabled providers are not polled; live connectors are still later phases
+
+### Not in this release
+
+- ERPNext / n8n / WAHA / messaging live API calls
+
 ## 0.1.0 — 2026-08-15
 
 ### Added

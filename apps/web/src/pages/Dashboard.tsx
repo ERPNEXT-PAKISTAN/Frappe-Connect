@@ -27,7 +27,7 @@ export function DashboardPage() {
   return (
     <section>
       <h2 className="page-title">Dashboard</h2>
-      <p className="page-sub">Core health only. Optional providers are not polled.</p>
+      <p className="page-sub">Core health only. Optional providers are not polled unless enabled, and live connectors are still later phases.</p>
       {error ? <div className="banner">{error}</div> : null}
       <div className="grid">
         <article className="card">

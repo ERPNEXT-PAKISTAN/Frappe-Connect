@@ -1,10 +1,26 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "./auth";
 import { AppShell } from "./layout/AppShell";
 import { DashboardPage } from "./pages/Dashboard";
 import { ComingSoonPage } from "./pages/ComingSoon";
 import { SettingsPage } from "./pages/Settings";
+import { LoginPage } from "./pages/Login";
+import { SetupWizard } from "./pages/SetupWizard";
 
 export function App() {
+  const auth = useAuth();
+  if (auth.loading) {
+    return <div className="auth-wrap muted">Loading Frappe-Connect…</div>;
+  }
+  if (auth.error && auth.needsSetup === false && !auth.user) {
+    return <div className="auth-wrap">{auth.error}</div>;
+  }
+  if (auth.needsSetup) {
+    return <SetupWizard />;
+  }
+  if (!auth.user) {
+    return <LoginPage />;
+  }
   return (
     <Routes>
       <Route element={<AppShell />}>
@@ -18,7 +34,7 @@ export function App() {
         <Route path="webhooks" element={<ComingSoonPage title="Webhooks" phase="Phase 6" />} />
         <Route path="contacts" element={<ComingSoonPage title="Contacts" phase="Phase 8" />} />
         <Route path="automations" element={<ComingSoonPage title="Automations" phase="Phase 10" />} />
-        <Route path="logs" element={<ComingSoonPage title="Logs" phase="Phase 3" />} />
+        <Route path="logs" element={<ComingSoonPage title="Logs" phase="later" />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
