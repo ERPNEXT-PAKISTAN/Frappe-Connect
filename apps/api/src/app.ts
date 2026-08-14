@@ -3,10 +3,18 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
+import cookie from "@fastify/cookie";
 import fastifyStatic from "@fastify/static";
-import { createDb, createPool, type Database, type Pool } from "@frappe-connect/database";
+import { createDb, createPool } from "@frappe-connect/database";
 import { type AppEnv } from "@frappe-connect/shared";
+import type { AppResources } from "./types.js";
 import { registerHealthRoutes } from "./routes/health.js";
+import { registerAuthRoutes } from "./routes/auth.js";
+import { registerSetupRoutes } from "./routes/setup.js";
+import { registerSettingsRoutes } from "./routes/settings.js";
+import { registerAuthGuard } from "./plugins/auth.js";
+
+export type { AppResources } from "./types.js";
 
 const SECRET_PATHS = [
   "ERPNEXT_API_KEY",
@@ -38,13 +46,7 @@ function webDistPath(): string | null {
   return null;
 }
 
-export type AppResources = {
-  env: AppEnv;
-  pool: Pool | null;
-  db: Database | null;
-};
-
-export async function buildApp(env: AppEnv, pool?: Pool | null): Promise<{
+export async function buildApp(env: AppEnv, pool?: AppResources["pool"]): Promise<{
   app: FastifyInstance;
   resources: AppResources;
 }> {
@@ -61,12 +63,20 @@ export async function buildApp(env: AppEnv, pool?: Pool | null): Promise<{
     },
   });
 
+  await app.register(cookie);
   await app.register(cors, {
     origin: env.NODE_ENV === "production" ? false : true,
+    credentials: true,
   });
 
   const resources: AppResources = { env, pool: resolvedPool, db };
+  app.decorate("resources", resources);
+
+  await registerAuthGuard(app);
   await registerHealthRoutes(app, resources);
+  await registerSetupRoutes(app);
+  await registerAuthRoutes(app);
+  await registerSettingsRoutes(app);
 
   const webRoot = webDistPath();
   if (webRoot) {

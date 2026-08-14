@@ -7,6 +7,7 @@ import {
 } from "@frappe-connect/shared";
 import { pingDatabase, type Database, type Pool } from "@frappe-connect/database";
 import { healthForProviders } from "@frappe-connect/providers";
+import { enabledOverridesFromDb } from "../services/integrations.js";
 
 export async function registerHealthRoutes(
   app: FastifyInstance,
@@ -22,7 +23,16 @@ export async function registerHealthRoutes(
       }
     }
 
-    const providers = healthForProviders(deps.env);
+    let overrides;
+    if (deps.db) {
+      try {
+        overrides = await enabledOverridesFromDb(deps.db);
+      } catch {
+        overrides = undefined;
+      }
+    }
+
+    const providers = healthForProviders(deps.env, overrides);
     const status = database === "ok" ? "ok" : "error";
     const body = {
       status,
@@ -46,6 +56,15 @@ export async function registerHealthRoutes(
       }
     }
 
+    let overrides;
+    if (deps.db) {
+      try {
+        overrides = await enabledOverridesFromDb(deps.db);
+      } catch {
+        overrides = undefined;
+      }
+    }
+
     const body = {
       app: "ok" as const,
       name: "Frappe-Connect",
@@ -53,9 +72,9 @@ export async function registerHealthRoutes(
       schemaVersion: SCHEMA_VERSION,
       deploymentMode: deps.env.DEPLOYMENT_MODE,
       database,
-      providers: healthForProviders(deps.env),
+      providers: healthForProviders(deps.env, overrides),
       notes: {
-        erpnext: "Connector lands in Phase 5. Not called in Phase 1.",
+        erpnext: "Connector lands in a later phase. Credentials may be stored; ERPNext is not called yet.",
         optional:
           "n8n, WAHA, Telegram, Firebase, Slack, Discord, AI, and OCR are optional and disabled by default.",
       },

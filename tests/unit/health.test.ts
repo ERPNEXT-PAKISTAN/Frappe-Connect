@@ -22,7 +22,7 @@ describe("health API", () => {
     const response = await app.inject({ method: "GET", url: "/api/v1/health" });
     const body = response.json();
     expect(body.app).toBe("ok");
-    expect(body.version).toBe("0.1.0");
+    expect(body.version).toBe("0.2.0");
     expect(body.providers.erpnext).toBe("disabled");
     expect(body.providers.n8n).toBe("disabled");
     expect(body.providers.waha).toBe("disabled");

@@ -24,11 +24,19 @@ export const PROVIDER_CATALOG: ProviderDescriptor[] = [
   { id: "ocr", title: "OCR", optional: true, implemented: false, phase: "Phase 16" },
 ];
 
-/**
- * Disabled providers are never polled. Phase 1 reports enabled/disabled only.
- */
-export function healthForProviders(env: AppEnv): Record<HealthProvider, ProviderHealthState> {
-  const flags = providerFlags(env);
+export function healthForProviders(
+  env: AppEnv,
+  enabledOverrides?: Partial<Record<HealthProvider, boolean>>,
+): Record<HealthProvider, ProviderHealthState> {
+  const flags = { ...providerFlags(env) };
+  if (enabledOverrides) {
+    for (const id of HEALTH_PROVIDERS) {
+      const override = enabledOverrides[id];
+      if (override !== undefined) {
+        flags[id] = override;
+      }
+    }
+  }
   const result = {} as Record<HealthProvider, ProviderHealthState>;
   for (const id of HEALTH_PROVIDERS) {
     result[id] = flags[id] ? "enabled" : "disabled";
