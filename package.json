@@ -1,0 +1,37 @@
+{
+  "name": "frappe-connect",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified Messaging, Notifications, Automation & Integration Gateway for Frappe/ERPNext",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev:api & npm run dev:web",
+    "dev:api": "npm run dev -w @frappe-connect/api",
+    "dev:web": "npm run dev -w @frappe-connect/web",
+    "dev:worker": "npm run dev -w @frappe-connect/worker",
+    "build": "tsc -b && npm run build -w @frappe-connect/web",
+    "lint": "eslint .",
+    "typecheck": "tsc -b && npm run typecheck -w @frappe-connect/web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "npm run db:migrate -w @frappe-connect/database",
+    "db:generate": "npm run db:generate -w @frappe-connect/database",
+    "start": "node apps/api/dist/index.js",
+    "start:worker": "node apps/worker/dist/index.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.32.0",
+    "@types/node": "^22.17.0",
+    "eslint": "^9.32.0",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.39.0",
+    "vitest": "^3.2.4"
+  }
+}

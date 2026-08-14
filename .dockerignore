@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+.git
+.gitignore
+.env
+.env.local
+backups
+coverage
+.github
+*.log
+*.md
+docs
+tests
+.vscode
+.idea

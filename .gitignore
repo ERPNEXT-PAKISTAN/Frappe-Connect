@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+build/
+*.tsbuildinfo
+apps/web/dist/
+
+# Secrets and local config
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Test / coverage
+coverage/
+.vitest/
+
+# Backups and local data
+backups/
+data/
+*.dump
+*.sql.gz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Docker
+docker/postgres-data/
+
+# Session / browser automation (future whatsapp-web.js)
+.wwebjs_auth/
+.wwebjs_cache/
+sessions/
+
+# Misc
+.cache/
+tmp/
