@@ -22,8 +22,14 @@ describe("provider registry", () => {
     expect(states.ocr).toBe("disabled");
   });
 
-  it("does not implement ERPNext in Phase 1", () => {
-    expect(ERPNEXT_CONNECTOR_IMPLEMENTED).toBe(false);
+  it("implements ERPNext Test Connection in Phase 5", () => {
+    expect(ERPNEXT_CONNECTOR_IMPLEMENTED).toBe(true);
     expect(describeErpnextConnector()).toMatch(/Phase 5/);
+  });
+
+  it("overlays last-known ERPNext status without polling", () => {
+    const states = healthForProviders(loadEnv(base), { erpnext: "connected" });
+    expect(states.erpnext).toBe("connected");
+    expect(states.n8n).toBe("disabled");
   });
 });

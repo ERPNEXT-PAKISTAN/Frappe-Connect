@@ -24,8 +24,8 @@ packages/shared Env, version, redaction
 packages/security  Encryption
 packages/database  Schema + migrations
 packages/queue     Database-backed jobs
-packages/providers Registry (no live connectors in Phase 1)
-packages/erpnext   Stub until Phase 5
+packages/providers Registry (ERPNext Test Connection; other connectors later)
+packages/erpnext   HTTP client used only when ERPNext is enabled and tested
 ```
 
 Optional providers load only when enabled. Phase 1 never starts Puppeteer, OCR, or AI clients.

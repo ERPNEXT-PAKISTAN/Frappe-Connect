@@ -1,6 +1,6 @@
 export const APP_NAME = "frappe-connect";
 export const APP_DISPLAY_NAME = "Frappe-Connect";
-export const APP_VERSION = "0.2.0";
+export const APP_VERSION = "0.3.0";
 export const SCHEMA_VERSION = 2;
 
 export const OPTIONAL_PROVIDERS = [

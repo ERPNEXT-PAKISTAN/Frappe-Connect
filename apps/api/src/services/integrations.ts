@@ -5,13 +5,13 @@ import {
   settings,
   type Database,
 } from "@frappe-connect/database";
-import { encryptSecret, publicSecretView } from "@frappe-connect/security";
+import { encryptSecret, decryptSecret, publicSecretView } from "@frappe-connect/security";
 import {
   INTEGRATION_DEFINITIONS,
   getIntegrationDefinition,
   type IntegrationDefinition,
 } from "@frappe-connect/providers";
-import { HEALTH_PROVIDERS, type HealthProvider } from "@frappe-connect/shared";
+import { HEALTH_PROVIDERS, type HealthProvider, type ProviderHealthState } from "@frappe-connect/shared";
 import { assertNoSecretsInPayload } from "@frappe-connect/shared";
 
 export type IntegrationPublicView = {
@@ -122,7 +122,14 @@ export async function upsertIntegration(
   const current = existing[0];
   const enabled = patch.enabled ?? current?.enabled ?? false;
   const config = { ...asRecord(current?.config), ...(patch.config ?? {}) };
-  const status = enabled ? "enabled" : "disabled";
+  let status = "disabled";
+  if (enabled) {
+    if (current?.status === "connected" || current?.status === "error" || current?.status === "configured") {
+      status = current.status;
+    } else {
+      status = "enabled";
+    }
+  }
 
   if (current) {
     await db
@@ -188,6 +195,27 @@ export async function upsertIntegration(
   return view;
 }
 
+export async function providerHealthFromDb(
+  db: Database,
+): Promise<Partial<Record<HealthProvider, ProviderHealthState>>> {
+  const rows = await db.select().from(integrationSettings);
+  const states: Partial<Record<HealthProvider, ProviderHealthState>> = {};
+  for (const row of rows) {
+    if (!(HEALTH_PROVIDERS as readonly string[]).includes(row.provider)) {
+      continue;
+    }
+    const id = row.provider as HealthProvider;
+    if (!row.enabled) {
+      states[id] = "disabled";
+    } else if (row.status === "connected" || row.status === "error" || row.status === "configured") {
+      states[id] = row.status;
+    } else {
+      states[id] = "enabled";
+    }
+  }
+  return states;
+}
+
 export async function enabledOverridesFromDb(
   db: Database,
 ): Promise<Partial<Record<HealthProvider, boolean>>> {
@@ -199,6 +227,46 @@ export async function enabledOverridesFromDb(
     }
   }
   return overrides;
+}
+
+export async function readDecryptedSecrets(
+  db: Database,
+  provider: string,
+  masterKey: string,
+): Promise<Record<string, string>> {
+  const rows = await db.select().from(encryptedSecrets).where(eq(encryptedSecrets.provider, provider));
+  const out: Record<string, string> = {};
+  for (const row of rows) {
+    out[row.name] = decryptSecret(row.ciphertext, masterKey);
+  }
+  return out;
+}
+
+export async function recordConnectionResult(
+  db: Database,
+  provider: string,
+  result: { ok: boolean; error?: string },
+): Promise<void> {
+  if (result.ok) {
+    await db
+      .update(integrationSettings)
+      .set({
+        status: "connected",
+        lastSuccessAt: new Date(),
+        lastError: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(integrationSettings.provider, provider));
+    return;
+  }
+  await db
+    .update(integrationSettings)
+    .set({
+      status: "error",
+      lastError: result.error ?? "connection failed",
+      updatedAt: new Date(),
+    })
+    .where(eq(integrationSettings.provider, provider));
 }
 
 export async function getSetting(db: Database, key: string): Promise<unknown> {

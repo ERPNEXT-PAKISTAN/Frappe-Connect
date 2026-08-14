@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import "../types.js";
 import { z } from "zod";
 import { pingDatabase } from "@frappe-connect/database";
+import { buildErpnextInput, probeErpnext } from "@frappe-connect/erpnext";
 import { INTEGRATION_DEFINITIONS, SETTINGS_NAV } from "@frappe-connect/providers";
 import { assertNoSecretsInPayload } from "@frappe-connect/shared";
 import { writeAudit } from "../services/audit.js";
@@ -10,6 +11,8 @@ import {
   getSetting,
   listIntegrationViews,
   putSetting,
+  readDecryptedSecrets,
+  recordConnectionResult,
   testConnectionMessage,
   upsertIntegration,
 } from "../services/integrations.js";
@@ -138,7 +141,7 @@ export async function registerSettingsRoutes(app: FastifyInstance): Promise<void
   });
 
   app.post("/api/v1/settings/integrations/:provider/test", async (request, reply) => {
-    const { db, pool } = app.resources;
+    const { db, pool, env } = app.resources;
     if (!db) {
       return reply.code(503).send({ error: "database_unavailable" });
     }
@@ -151,6 +154,47 @@ export async function registerSettingsRoutes(app: FastifyInstance): Promise<void
     if (!view) {
       return reply.code(404).send({ error: "unknown_provider" });
     }
-    return testConnectionMessage(view);
+    if (provider !== "erpnext") {
+      return testConnectionMessage(view);
+    }
+    if (!view.enabled) {
+      return testConnectionMessage(view);
+    }
+
+    let probe;
+    try {
+      const secrets = await readDecryptedSecrets(db, "erpnext", env.FRAPPE_CONNECT_ENCRYPTION_KEY);
+      const input = buildErpnextInput(view.config, secrets);
+      probe = await probeErpnext(input);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "connection failed";
+      await recordConnectionResult(db, "erpnext", { ok: false, error: message });
+      const body = { ok: false, status: "error", polled: true, message };
+      assertNoSecretsInPayload(body);
+      return body;
+    }
+
+    await recordConnectionResult(db, "erpnext", { ok: true });
+    if (request.actor) {
+      await writeAudit(db, {
+        actorUserId: request.actor.id,
+        action: "settings.integration.test",
+        resource: "erpnext",
+        metadata: { ok: true, user: probe.user },
+        ip: request.ip,
+      });
+    }
+    const body = {
+      ok: true,
+      status: "connected",
+      polled: true,
+      message: `Connected as ${probe.user}`,
+      user: probe.user,
+      frappeVersion: probe.frappeVersion,
+      erpnextVersion: probe.erpnextVersion,
+      companies: probe.companies,
+    };
+    assertNoSecretsInPayload(body);
+    return body;
   });
 }

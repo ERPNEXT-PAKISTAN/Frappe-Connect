@@ -49,8 +49,8 @@ export function SettingsPage() {
     <section>
       <h2 className="page-title">Settings</h2>
       <p className="page-sub">
-        Credentials are stored encrypted and never returned. Test Connection does not call optional
-        providers in this phase.
+        Credentials are stored encrypted and never returned. ERPNext is contacted only when it is
+        enabled and you click Test Connection. Other optional providers are not polled.
       </p>
       {error ? <div className="banner">{error}</div> : null}
       {message ? <div className="banner banner-ok">{message}</div> : null}
@@ -198,7 +198,17 @@ function IntegrationPanel({
 
   async function onTest() {
     const result = await testIntegration(view.id);
-    setTestNote(result.message ?? result.status);
+    const parts = [result.message ?? result.status];
+    if (result.ok && result.frappeVersion) {
+      parts.push(`Frappe ${result.frappeVersion}`);
+    }
+    if (result.ok && result.erpnextVersion) {
+      parts.push(`ERPNext ${result.erpnextVersion}`);
+    }
+    if (result.ok && result.companies && result.companies.length > 0) {
+      parts.push(`Companies: ${result.companies.join(", ")}`);
+    }
+    setTestNote(parts.join(" · "));
   }
 
   return (

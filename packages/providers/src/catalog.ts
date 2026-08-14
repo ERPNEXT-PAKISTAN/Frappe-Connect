@@ -33,12 +33,16 @@ export const INTEGRATION_DEFINITIONS: IntegrationDefinition[] = [
     title: "ERPNext",
     group: "ERPNext",
     optional: false,
-    implemented: false,
+    implemented: true,
     phase: "Phase 5",
-    description: "Primary ERP connector. Credentials can be stored now; the API is not called yet.",
+    description:
+      "Primary ERP connector. Use a dedicated API user such as frappe-connect@company.com — not Administrator.",
+    installHint:
+      "From Docker, 127.0.0.1 is the container. Use host.docker.internal or the LAN URL, plus the site name.",
     configFields: [
-      { key: "baseUrl", label: "Base URL", kind: "url", placeholder: "https://erp.example.com" },
+      { key: "baseUrl", label: "Base URL", kind: "url", placeholder: "http://host.docker.internal" },
       { key: "site", label: "Site", kind: "text", placeholder: "erp.example.com" },
+      { key: "defaultCompany", label: "Default company", kind: "text" },
       { key: "timeoutMs", label: "Request timeout (ms)", kind: "number", placeholder: "30000" },
       { key: "verifySsl", label: "Verify HTTPS certificate", kind: "boolean" },
     ],

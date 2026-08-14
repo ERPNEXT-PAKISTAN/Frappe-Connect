@@ -10,7 +10,7 @@ WhatsApp • Telegram • Firebase • Email • Slack • Discord • n8n • W
 
 Frappe-Connect connects ERPNext to messaging and automation systems through a **small mandatory core**. Optional integrations are never required to install or run the application.
 
-![status](https://img.shields.io/badge/status-phase%201%20foundation-0b5cab)
+![status](https://img.shields.io/badge/status-phase%205%20erpnext-0b5cab)
 ![erpnext](https://img.shields.io/badge/ERPNext-v16-2490ef)
 ![docker](https://img.shields.io/badge/docker-supported-2496ed)
 ![license](https://img.shields.io/badge/license-undecided-lightgrey)
@@ -21,14 +21,17 @@ CI badges are not shown yet. The workflow exists; it is not claimed as passing o
 
 ## Quick start
 
-There is no public clone URL until a remote repository exists. On this server:
+There is a public clone URL:
 
 ```bash
-cd /home/frappe/frappe-connect
+git clone https://github.com/ERPNEXT-PAKISTAN/Frappe-Connect.git frappe-connect
+cd frappe-connect
 cp .env.example .env   # installer/scripts generate secrets; do not commit .env
 docker compose up -d
 docker compose ps
 ```
+
+On this server the working copy is `/home/frappe/frappe-connect`.
 
 Then open:
 
@@ -44,16 +47,7 @@ curl http://127.0.0.1:8080/api/v1/health
 
 Port **8080** is bound to **127.0.0.1** so the API is not published on the LAN. Nginx is not modified. To reach the UI from another machine later, either SSH-tunnel or add a **new** Nginx server block (never overwrite ERPNext vhosts).
 
-On first open, create a Frappe-Connect administrator. Optional integrations stay disabled unless you select them. ERPNext credentials can be stored encrypted in Settings; the ERPNext API is not called yet.
-
-Generic future clone style:
-
-```bash
-git clone <repository-url> frappe-connect
-cd frappe-connect
-cp .env.example .env
-docker compose up -d
-```
+On first open, create a Frappe-Connect administrator. Optional integrations stay disabled unless you select them. Enable ERPNext in Settings, save a dedicated API user key, then use Test Connection. Core health does not poll ERPNext.
 
 ---
 
@@ -140,11 +134,11 @@ WAHA and whatsapp-web.js are **unofficial** approaches. They can break or violat
 
 ---
 
-## Features (Phase 1 vs later)
+## Features (now vs later)
 
-| Capability              | Phase 1 |
+| Capability              | Status |
 | ----------------------- | ------- |
-| ERPNext integration     | Planned |
+| ERPNext Test Connection | **Yes** (when enabled) |
 | Unified Inbox           | Planned |
 | WhatsApp                | Planned |
 | Telegram                | Planned |

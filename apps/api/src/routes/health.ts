@@ -7,7 +7,7 @@ import {
 } from "@frappe-connect/shared";
 import { pingDatabase, type Database, type Pool } from "@frappe-connect/database";
 import { healthForProviders } from "@frappe-connect/providers";
-import { enabledOverridesFromDb } from "../services/integrations.js";
+import { providerHealthFromDb } from "../services/integrations.js";
 
 export async function registerHealthRoutes(
   app: FastifyInstance,
@@ -23,16 +23,16 @@ export async function registerHealthRoutes(
       }
     }
 
-    let overrides;
+    let dbStates;
     if (deps.db) {
       try {
-        overrides = await enabledOverridesFromDb(deps.db);
+        dbStates = await providerHealthFromDb(deps.db);
       } catch {
-        overrides = undefined;
+        dbStates = undefined;
       }
     }
 
-    const providers = healthForProviders(deps.env, overrides);
+    const providers = healthForProviders(deps.env, dbStates);
     const status = database === "ok" ? "ok" : "error";
     const body = {
       status,
@@ -56,12 +56,12 @@ export async function registerHealthRoutes(
       }
     }
 
-    let overrides;
+    let dbStates;
     if (deps.db) {
       try {
-        overrides = await enabledOverridesFromDb(deps.db);
+        dbStates = await providerHealthFromDb(deps.db);
       } catch {
-        overrides = undefined;
+        dbStates = undefined;
       }
     }
 
@@ -72,9 +72,10 @@ export async function registerHealthRoutes(
       schemaVersion: SCHEMA_VERSION,
       deploymentMode: deps.env.DEPLOYMENT_MODE,
       database,
-      providers: healthForProviders(deps.env, overrides),
+      providers: healthForProviders(deps.env, dbStates),
       notes: {
-        erpnext: "Connector lands in a later phase. Credentials may be stored; ERPNext is not called yet.",
+        erpnext:
+          "ERPNext is contacted only when enabled and Test Connection is used. Core health does not poll ERPNext.",
         optional:
           "n8n, WAHA, Telegram, Firebase, Slack, Discord, AI, and OCR are optional and disabled by default.",
       },

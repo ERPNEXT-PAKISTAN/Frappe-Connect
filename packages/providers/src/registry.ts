@@ -15,7 +15,7 @@ export type ProviderDescriptor = {
 };
 
 export const PROVIDER_CATALOG: ProviderDescriptor[] = [
-  { id: "erpnext", title: "ERPNext", optional: false, implemented: false, phase: "Phase 5" },
+  { id: "erpnext", title: "ERPNext", optional: false, implemented: true, phase: "Phase 5" },
   { id: "n8n", title: "n8n", optional: true, implemented: false, phase: "Phase 10" },
   { id: "waha", title: "WAHA", optional: true, implemented: false, phase: "Phase 7" },
   { id: "telegram", title: "Telegram", optional: true, implemented: false, phase: "Phase 11" },
@@ -26,20 +26,16 @@ export const PROVIDER_CATALOG: ProviderDescriptor[] = [
 
 export function healthForProviders(
   env: AppEnv,
-  enabledOverrides?: Partial<Record<HealthProvider, boolean>>,
+  dbStates?: Partial<Record<HealthProvider, ProviderHealthState>>,
 ): Record<HealthProvider, ProviderHealthState> {
-  const flags = { ...providerFlags(env) };
-  if (enabledOverrides) {
-    for (const id of HEALTH_PROVIDERS) {
-      const override = enabledOverrides[id];
-      if (override !== undefined) {
-        flags[id] = override;
-      }
-    }
-  }
+  const flags = providerFlags(env);
   const result = {} as Record<HealthProvider, ProviderHealthState>;
   for (const id of HEALTH_PROVIDERS) {
-    result[id] = flags[id] ? "enabled" : "disabled";
+    if (dbStates && dbStates[id]) {
+      result[id] = dbStates[id];
+    } else {
+      result[id] = flags[id] ? "enabled" : "disabled";
+    }
   }
   return result;
 }

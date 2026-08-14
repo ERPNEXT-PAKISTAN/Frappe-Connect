@@ -2,6 +2,19 @@
 
 All notable changes to Frappe-Connect are recorded here. Versioning follows semver once tagged.
 
+## 0.3.0 — 2026-08-15
+
+### Added
+
+- ERPNext connector: Test Connection when the integration is enabled
+- Dedicated API user guidance; Administrator is not used
+- Last-known ERPNext status on health (no live poll from `/api/v1/health`)
+
+### Not in this release
+
+- n8n / WAHA / Telegram / Firebase / AI / OCR live API calls
+- Inbox, rules, and document posting
+
 ## 0.2.0 — 2026-08-15
 
 ### Added

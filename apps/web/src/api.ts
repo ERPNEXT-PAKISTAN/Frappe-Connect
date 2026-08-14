@@ -124,12 +124,20 @@ export function testIntegration(provider: string): Promise<{
   status: string;
   polled: boolean;
   message?: string;
+  user?: string;
+  frappeVersion?: string;
+  erpnextVersion?: string;
+  companies?: string[];
 }> {
   return request(`/api/v1/settings/integrations/${provider}/test`, { method: "POST" }) as Promise<{
     ok: boolean;
     status: string;
     polled: boolean;
     message?: string;
+    user?: string;
+    frappeVersion?: string;
+    erpnextVersion?: string;
+    companies?: string[];
   }>;
 }
 
