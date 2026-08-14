@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Frappe-Connect">
+  <rect width="128" height="128" rx="28" fill="#2490ef"/>
+  <path fill="#ffffff" d="M32 32h42a24 24 0 0 1 0 48H56v16H32V32zm24 20v8h16a8 8 0 0 0 0-16H56v8z"/>
+  <circle cx="96" cy="96" r="14" fill="#ffffff" opacity=".9"/>
+</svg>
